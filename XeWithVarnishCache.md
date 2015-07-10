@@ -20,7 +20,7 @@ backend default {
 ~~~
 VARNISH_LISTEN_ADDRESS=
 VARNISH_LISTEN_PORT=80
-VARNISH_STORAGE_FILE=/wiki/varnish/$INSTANCE/varnish_storage.bin
+VARNISH_STORAGE_FILE=/var/cache/varnish/$INSTANCE/varnish_storage.bin
 # 다음 크기를 적절히 조절.
 VARNISH_STORAGE_SIZE=1G
 ~~~
