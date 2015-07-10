@@ -1,1 +1,3 @@
-Welcome to the core wiki!
+## XE + VarnishCache 패치 사용하기
+
+[XeWithVarnishCache](XeWithVarnishCache)
