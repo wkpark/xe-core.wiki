@@ -32,3 +32,38 @@ XE가 설치 혹은 실행조차 안되는 경우가 간혹 있는데, 이 문�
 <?php
 define('__OB_GZHANDLER_ENABLE__', 0);
 ~~~
+## Varnish Cache가 잘 작동하는지 테스트하기
+Varnish Cache가 잘 작동하기 위해서는 가장 기본적으로 `Set-Cookie:`에 의한 침범이 이루어지지 않아야 한다. 웹사이트에 접속하는 대부분의 사용자는 로그인 사용자가 아니며, 이 경우에는 `Set-Cookie:`에 의해 캐싱을 방해받지 않도록 만들어야 한다.
+
+### 웹페이지 헤더 검사
+~~~
+$ curl -I http://localhost/
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+X-Powered-By: PHP/5.5.9-1ubuntu4.9
+Cache-Control: public, must-revalidate, post-check=0, pre-check=0
+X-Backend-Status: normal
+Date: Fri, 10 Jul 2015 10:12:45 GMT
+X-Varnish: 311645768
+Age: 0
+Via: 1.1 varnish
+Connection: keep-alive
+X-Backend-Server: nginx/1.4.x (Ubuntu)
+Server: nginx/1.4.x (Ubuntu)
+X-Cache-Hit: MISS
+~~~
+위에서 보는 것처럼 `Set-Cookie:` 부분이 없어야 Varnish cache서버가 캐싱을 잘 하게 된다.
+
+## Varnish 설정 팁
+다음과 같이 설정하면 response 헤더에 `X-Cache-Hit:` 상태를 보여주게 만들 수 있다.
+
+~~~
+sub vcl_deliver {
+    if (obj.hits > 0) {
+        set resp.http.X-Cache-Hit = "HIT";
+    } else {
+        set resp.http.X-Cache-Hit = "MISS";
+    }
+    return (deliver);
+}
+~~~
