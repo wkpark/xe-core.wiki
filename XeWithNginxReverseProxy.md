@@ -14,16 +14,18 @@ server {
 
         location / {
                 proxy_pass http://127.0.0.1:8000;
+                # 8000포트는 아파치 서버로 세팅.
                 include proxy_params;
                 proxy_cache myzone;
                 # 위쪽의 myzone 캐시와 일치되어야 함
                 proxy_no_cache $cookie_nocache $arg_nocache$arg_comment;
+                # 쿠키가 붙는 경우에는 캐싱을 하지 않는다.
                 proxy_cache_valid 200 3s;
                 # 3초간 캐싱. 이 값이 너무 크면 컨텐츠가 제때 갱신이 안되게 되니 주의
                 add_header X-Proxy-Cache $upstream_cache_status;
+                # 캐싱된 상태를 헤더에 추가해서 보여준다.
         }
 }
 
 ~~~
-8000 포트는 아파치 서버로 세팅.
 
